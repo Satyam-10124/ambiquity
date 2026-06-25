@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TALON — Multi-Terrain Inspection Robotics</title>
+<meta name="description" content="TALON is a claw-gripped, multi-limb inspection robot built for the industrial terrain wheeled platforms can't reach — pipe racks, scaffolding, tank farms, and factory floors.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg: #0B1E33;
+  --bg-panel: #0F2640;
+  --bg-panel2: #0D2238;
+  --ink: #DCE8F5;
+  --ink-dim: #7C97B5;
+  --ink-faint: rgba(220,232,245,0.45);
+  --grid: rgba(124,151,181,0.12);
+  --frame: rgba(220,232,245,0.22);
+  --accent: #FF7A29;
+  --accent-soft: rgba(255,122,41,0.13);
+  --verify: #4CD9A0;
+  --verify-soft: rgba(76,217,160,0.12);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:auto; }
+@media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+
+body{
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+a{ color: inherit; }
+img,svg{ display:block; max-width:100%; }
+.container{ max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+@media (max-width:760px){ .container{ padding: 0 20px; } }
+
+/* ---------- HEADER ---------- */
+.site-header{
+  position: fixed; top:0; left:0; right:0; z-index: 100;
+  background: rgba(11,30,51,0.78);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--frame);
+}
+.nav-inner{
+  max-width: 1180px; margin: 0 auto; padding: 16px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.logo{ font-family: var(--font-display); font-weight:700; font-size:20px; letter-spacing:-0.01em; text-decoration:none; display:flex; align-items:center; gap:8px;}
+.logo .dot{ width:7px; height:7px; border-radius:50%; background: var(--accent); }
+.logo span{ color: var(--accent); }
+.nav-links{ display:flex; align-items:center; gap:30px; font-family: var(--font-mono); font-size:12px; letter-spacing:0.07em; text-transform:uppercase; }
+.nav-links a{ color: var(--ink-dim); text-decoration:none; transition: color 0.15s; }
+.nav-links a:hover, .nav-links a:focus-visible{ color: var(--ink); }
+.nav-cta{ display:flex; align-items:center; gap:18px; }
+.menu-toggle{ display:none; background:none; border:1px solid var(--frame); color:var(--ink); width:38px; height:38px; cursor:pointer; }
+.menu-toggle span{ display:block; width:16px; height:1px; background:var(--ink); margin: 3px auto; }
+
+@media (max-width: 900px){
+  .nav-links{
+    position:absolute; top:100%; left:0; right:0; background: var(--bg-panel);
+    flex-direction:column; align-items:flex-start; gap:0; border-bottom:1px solid var(--frame);
+    max-height:0; overflow:hidden; transition:max-height 0.25s ease;
+  }
+  .nav-links.open{ max-height: 320px; }
+  .nav-links a{ padding: 16px 28px; width:100%; border-top:1px solid var(--frame); }
+  .nav-links a:first-child{ border-top:none; }
+  .nav-cta .btn-secondary{ display:none; }
+  .menu-toggle{ display:block; }
+}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  font-family: var(--font-mono); font-size:12.5px; letter-spacing:0.06em; text-transform:uppercase;
+  padding:13px 22px; border:1px solid; cursor:pointer; text-decoration:none;
+  display:inline-flex; align-items:center; gap:8px; transition: all 0.18s; background:none;
+}
+.btn-primary{ background:var(--accent); color:var(--bg); border-color:var(--accent); }
+.btn-primary:hover{ background:transparent; color:var(--accent); }
+.btn-secondary{ color:var(--ink); border-color:var(--frame); }
+.btn-secondary:hover{ border-color:var(--accent); color:var(--accent); }
+.btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+/* ---------- SECTIONS ---------- */
+.section{ padding: 110px 0 100px; position:relative; }
+.section.alt{ background: var(--bg-panel2); border-top:1px solid var(--frame); border-bottom:1px solid var(--frame); }
+@media (max-width:760px){ .section{ padding: 80px 0 70px; } }
+
+.eyebrow{
+  font-family: var(--font-mono); font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+  color: var(--accent); margin-bottom:16px; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{ content:''; width:22px; height:1px; background:var(--accent); }
+.eyebrow.center{ justify-content:center; }
+.eyebrow.center::before{ display:none; }
+
+h1.h1{ font-family: var(--font-display); font-weight:600; font-size: clamp(36px,5.4vw,62px); line-height:1.07; letter-spacing:-0.01em; max-width:20ch; }
+h2.h2{ font-family: var(--font-display); font-weight:600; font-size: clamp(28px,4vw,42px); line-height:1.12; letter-spacing:-0.01em; max-width:18ch; }
+.lede{ font-size: clamp(16px,1.5vw,18.5px); color: var(--ink-dim); max-width:58ch; margin-top:18px; }
+
+/* ---------- HERO ---------- */
+.hero{ padding-top: 168px; padding-bottom:60px; display:grid; grid-template-columns: 1.1fr 0.9fr; gap:50px; align-items:center; }
+@media (max-width:900px){ .hero{ grid-template-columns:1fr; padding-top:140px; } }
+.hero-ctas{ display:flex; gap:16px; margin-top:34px; flex-wrap:wrap; }
+.stat-strip{ display:flex; gap:0; margin-top:60px; border-top:1px solid var(--frame); }
+.stat-strip div{ flex:1; padding:20px 24px 0; border-right:1px solid var(--frame); }
+.stat-strip div:last-child{ border-right:none; }
+.stat-strip b{ font-family:var(--font-display); font-size:22px; display:block; margin-bottom:4px; }
+.stat-strip span{ font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; }
+@media (max-width:760px){ .stat-strip{ flex-direction:column; } .stat-strip div{ border-right:none; border-bottom:1px solid var(--frame); padding-bottom:16px; } }
+
+/* ---------- GRID / CARDS ---------- */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:48px; }
+.grid4{ display:grid; grid-template-columns: repeat(4,1fr); gap:18px; margin-top:48px; }
+@media (max-width:900px){ .grid4{ grid-template-columns: 1fr 1fr; } }
+@media (max-width:600px){ .grid2,.grid4{ grid-template-columns:1fr; } }
+
+.card{ border:1px solid var(--frame); background:var(--bg-panel); padding:24px; }
+.card .tag{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.1em; color:var(--accent); margin-bottom:10px; text-transform:uppercase; }
+.card h3{ font-family:var(--font-display); font-size:18px; font-weight:600; margin-bottom:8px; }
+.card p{ color:var(--ink-dim); font-size:14.5px; }
+
+/* ---------- HOW IT WORKS ---------- */
+.steps{ margin-top:48px; }
+.step-row{ display:grid; grid-template-columns:80px 1fr; gap:24px; padding:26px 0; border-top:1px solid var(--frame); }
+.step-row:first-child{ border-top:none; }
+.step-row .num{ font-family:var(--font-mono); font-size:14px; color:var(--accent); }
+.step-row h4{ font-family:var(--font-display); font-size:19px; font-weight:600; margin-bottom:6px; }
+.step-row p{ color:var(--ink-dim); font-size:15px; max-width:58ch; }
+
+/* ---------- PRICING ---------- */
+.pricing-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; }
+@media (max-width:900px){ .pricing-grid{ grid-template-columns:1fr; } }
+.price-card{ border:1px solid var(--frame); background:var(--bg-panel); padding:30px 26px; display:flex; flex-direction:column; }
+.price-card.featured{ border-color:var(--accent); position:relative; }
+.price-card.featured::before{ content:'Most requested'; position:absolute; top:-1px; right:-1px; background:var(--accent); color:var(--bg); font-family:var(--font-mono); font-size:10px; letter-spacing:0.08em; text-transform:uppercase; padding:5px 10px; }
+.price-card .tier{ font-family:var(--font-mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:10px; }
+.price-card .amount{ font-family:var(--font-display); font-size:30px; font-weight:600; margin-bottom:4px; }
+.price-card .amount small{ font-family:var(--font-body); font-size:13px; color:var(--ink-dim); font-weight:400; }
+.price-card ul{ list-style:none; margin: 22px 0; flex:1; }
+.price-card li{ font-size:14px; color:var(--ink-dim); padding:9px 0; border-top:1px solid var(--frame); }
+.price-card li:first-child{ border-top:none; }
+.price-note{ margin-top:26px; font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); max-width:62ch; }
+
+/* ---------- TOKEN FLOW ---------- */
+.flow{ display:flex; flex-wrap:wrap; align-items:center; margin-top:40px; }
+.flow .fstep{ border:1px solid var(--frame); background:var(--bg-panel); padding:16px 18px; font-family:var(--font-mono); font-size:12px; text-align:center; min-width:140px; }
+.flow .fstep span{ display:block; font-size:9.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; }
+.flow .farrow{ color:var(--ink-faint); padding:0 12px; font-family:var(--font-mono); }
+@media (max-width:760px){ .flow{ flex-direction:column; align-items:stretch; } .flow .farrow{ text-align:center; padding:8px 0; transform:rotate(90deg); } }
+.badge-verified{ display:inline-flex; align-items:center; gap:7px; font-family:var(--font-mono); font-size:11.5px; color:var(--verify); background:var(--verify-soft); border:1px solid rgba(76,217,160,0.35); padding:5px 12px; margin-top:18px; }
+.badge-verified::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--verify); }
+.caveat{ margin-top:26px; border:1px solid var(--frame); padding:16px 20px; font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); max-width:64ch; }
+.caveat b{ color:var(--accent); }
+
+/* ---------- CONTACT ---------- */
+.contact-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; margin-top:48px; }
+@media (max-width:900px){ .contact-grid{ grid-template-columns:1fr; gap:40px; } }
+.contact-info p{ color:var(--ink-dim); font-size:15px; margin-bottom:22px; max-width:42ch; }
+.contact-line{ font-family:var(--font-mono); font-size:13.5px; color:var(--ink-dim); padding:14px 0; border-top:1px solid var(--frame); }
+.contact-line:first-of-type{ border-top:none; }
+.contact-line b{ color:var(--ink); display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-bottom:4px; }
+
+.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:560px){ .form-grid{ grid-template-columns:1fr; } }
+.field{ display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
+.field.full{ grid-column: 1 / -1; }
+.field label{ font-family:var(--font-mono); font-size:11px; letter-spacing:0.07em; text-transform:uppercase; color:var(--ink-faint); }
+.field input, .field select, .field textarea{
+  background: var(--bg-panel); border:1px solid var(--frame); color:var(--ink);
+  font-family:var(--font-body); font-size:14.5px; padding:12px 14px; resize:vertical;
+}
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--accent); }
+.form-note{ margin-top:18px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); }
+.confirm{ display:none; border:1px solid var(--verify); background:var(--verify-soft); color:var(--verify); font-family:var(--font-mono); font-size:13px; padding:14px 16px; margin-top:18px; }
+.confirm.show{ display:block; }
+
+/* ---------- FOOTER ---------- */
+.site-footer{ border-top:1px solid var(--frame); padding:60px 0 36px; }
+.footer-top{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; }
+@media (max-width:760px){ .footer-top{ grid-template-columns:1fr 1fr; gap:30px; } }
+.footer-brand .logo{ margin-bottom:14px; }
+.footer-brand p{ color:var(--ink-faint); font-size:13.5px; max-width:32ch; }
+.footer-col h5{ font-family:var(--font-mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:16px; }
+.footer-col a{ display:block; color:var(--ink-dim); font-size:14px; text-decoration:none; margin-bottom:12px; }
+.footer-col a:hover{ color:var(--accent); }
+.footer-bottom{ margin-top:50px; padding-top:24px; border-top:1px solid var(--frame); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); }
+
+/* ---------- SCHEMATIC ---------- */
+.schematic{ width:100%; max-width:420px; margin:0 auto; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="#home" class="logo"><span class="dot"></span>TAL<span>O</span>N</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#product">Product</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#token">Token</a>
+      <a href="#build-log">Engineering</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-secondary">Request a pilot</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="container hero" id="home">
+  <div>
+    <div class="eyebrow">Multi-terrain inspection robotics</div>
+    <h1 class="h1">The inspection robot for terrain your wheels can't cross.</h1>
+    <p class="lede">TALON climbs pipe racks, scaffolding, tank farms, and factory floors that wheeled platforms are locked out of — carrying the sensors to find a problem, and the claws to do something small about it.</p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn btn-primary">Request a pilot</a>
+      <a href="#how-it-works" class="btn btn-secondary">See how it works</a>
+    </div>
+    <div class="stat-strip">
+      <div><b>3</b><span>Prototype iterations shipped</span></div>
+      <div><b>4 wks</b><span>From retrofit to live pilot</span></div>
+      <div><b>100%</b><span>Inspection rounds verified onchain</span></div>
+    </div>
+  </div>
+  <div>
+    <svg class="schematic" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="130" y="130" width="40" height="40" stroke="#7C97B5" stroke-width="1.4"/>
+      <circle cx="150" cy="150" r="3.5" fill="#FF7A29"/>
+      <line x1="150" y1="130" x2="150" y2="170" stroke="#7C97B5" stroke-width="1"/>
+      <line x1="130" y1="150" x2="170" y2="150" stroke="#7C97B5" stroke-width="1"/>
+      <g stroke="#DCE8F5" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M170 130 L175 125 L210 105 L245 95"/>
+        <path d="M245 95 L255 80 M245 95 L265 100"/>
+        <path d="M130 130 L125 125 L90 105 L55 95"/>
+        <path d="M55 95 L45 80 M55 95 L35 100"/>
+        <path d="M170 170 L175 175 L210 195 L245 205"/>
+        <path d="M245 205 L255 220 M245 205 L265 200"/>
+        <path d="M130 170 L125 175 L90 195 L55 205"/>
+        <path d="M55 205 L45 220 M55 205 L35 200"/>
+      </g>
+      <circle cx="175" cy="125" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="210" cy="105" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="125" cy="125" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="90" cy="105" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="175" cy="175" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="210" cy="195" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="125" cy="175" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+      <circle cx="90" cy="195" r="3" fill="#0B1E33" stroke="#7C97B5" stroke-width="1.2"/>
+    </svg>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section class="section alt" id="product">
+  <div class="container">
+    <div class="eyebrow">Built for the terrain, not around it</div>
+    <h2 class="h2">One platform, four jobs.</h2>
+    <p class="lede">TALON isn't a general-purpose humanoid. It's a narrower, cheaper answer to one specific problem — getting eyes and a grip onto terrain wheels can't reach.</p>
+    <div class="grid4">
+      <div class="card"><div class="tag">Locomotion</div><h3>Multi-limb, claw-grip climbing</h3><p>Footing and grip designed for racks, scaffolding, and uneven floors — not flat warehouse aisles.</p></div>
+      <div class="card"><div class="tag">Payload</div><h3>Thermal, gas, vibration, vision</h3><p>A swappable sensor bay matched to the inspection question your site actually has.</p></div>
+      <div class="card"><div class="tag">Manipulation</div><h3>Light, targeted intervention</h3><p>Claws sized for turning a valve, flipping a switch, or pulling a tag.</p></div>
+      <div class="card"><div class="tag">Software</div><h3>Digital twin + inverse kinematics</h3><p>A sim-mirroring and IK pipeline solving gait and grip from live joint-encoder data.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="eyebrow">How it works</div>
+    <h2 class="h2">From site walkthrough to a verified report, in four steps.</h2>
+    <div class="steps">
+      <div class="step-row"><div class="num">01</div><div><h4>Site assessment</h4><p>We walk the terrain with you and scope which sensor payload and inspection route actually matches what you need to monitor.</p></div></div>
+      <div class="step-row"><div class="num">02</div><div><h4>Pilot deployment</h4><p>TALON runs supervised inspection rounds on your hardest-to-reach zone first — the area a wheeled platform was already failing at.</p></div></div>
+      <div class="step-row"><div class="num">03</div><div><h4>Recurring rounds</h4><p>Inspection cycles run on a schedule you set — daily, weekly, or triggered by a sensor threshold.</p></div></div>
+      <div class="step-row"><div class="num">04</div><div><h4>Verified reporting</h4><p>Every round is logged, time-stamped, and delivered with a tamper-proof record — not a PDF someone could have edited.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section alt" id="pricing">
+  <div class="container">
+    <div class="eyebrow">Pricing</div>
+    <h2 class="h2">Robot-as-a-service, billed by the round.</h2>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="tier">Pilot</div>
+        <div class="amount">~$500<small>/mo, indicative</small></div>
+        <ul>
+          <li>One site, one unit</li>
+          <li>Single inspection route</li>
+          <li>Monthly summary report</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#contact" class="btn btn-secondary">Start a pilot</a>
+      </div>
+      <div class="price-card featured">
+        <div class="tier">Site</div>
+        <div class="amount">~$1,200<small>/mo, indicative</small></div>
+        <ul>
+          <li>Multi-route coverage</li>
+          <li>Weekly inspection rounds</li>
+          <li>Verified per-round records</li>
+          <li>Dedicated support channel</li>
+        </ul>
+        <a href="#contact" class="btn btn-primary">Request a quote</a>
+      </div>
+      <div class="price-card">
+        <div class="tier">Enterprise</div>
+        <div class="amount">Custom</div>
+        <ul>
+          <li>Multi-site deployment</li>
+          <li>API + raw data access</li>
+          <li>ACP / onchain integration</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <a href="#contact" class="btn btn-secondary">Talk to us</a>
+      </div>
+    </div>
+    <p class="price-note">Figures above are indicative — benchmarked against comparable robotics-as-a-service pricing, not a quote for your specific site. Actual pricing depends on payload, route length, and round frequency.</p>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section class="section" id="token">
+  <div class="container">
+    <div class="eyebrow">Verified inspection layer</div>
+    <h2 class="h2">Every round, written down where no one can edit it.</h2>
+    <p class="lede">Each completed inspection round is verified on-device, signed, and settled as an onchain record through the Agent Commerce Protocol — so "the robot checked it" is something you can actually audit.</p>
+    <div class="flow">
+      <div class="fstep"><span>01</span>Sensor event</div><div class="farrow">→</div>
+      <div class="fstep"><span>02</span>On-device verify</div><div class="farrow">→</div>
+      <div class="fstep"><span>03</span>Signed record</div><div class="farrow">→</div>
+      <div class="fstep"><span>04</span>ACP</div><div class="farrow">→</div>
+      <div class="fstep"><span>05</span>Settlement</div>
+    </div>
+    <div class="badge-verified">Verified per round, not per robot-hour</div>
+    <div class="caveat"><b>Honest note:</b> exact fee splits and token mechanics depend on current Agent Commerce Protocol terms. This describes the integration point and the unit of value, not a finalized fee structure.</div>
+  </div>
+</section>
+
+<!-- ENGINEERING / BUILD LOG -->
+<section class="section alt" id="build-log">
+  <div class="container">
+    <div class="eyebrow">Engineering</div>
+    <h2 class="h2">Three prototypes in, before the first pilot.</h2>
+    <p class="lede">TALON didn't start as a deck. It started on a breadboard. Here's what's already built and tested.</p>
+    <div class="grid4">
+      <div class="card"><div class="tag">Detail A</div><h3>Kinematic frame</h3><p>Full quadruped linkage and claw end-effectors modeled and reviewed in CAD before any part was cut.</p></div>
+      <div class="card"><div class="tag">Detail B</div><h3>Actuator bench</h3><p>Breadboard rig validating the MCU → driver → joint-sensor loop per axis.</p></div>
+      <div class="card"><div class="tag">Detail C</div><h3>Articulated test unit</h3><p>Fully wired biped rig used to test gait, balance, and wiring discipline at full scale.</p></div>
+      <div class="card"><div class="tag">Detail D</div><h3>Locomotion rover</h3><p>A two-wheeled platform isolating motor-control and telemetry questions before legs were added.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="eyebrow">Get in touch</div>
+    <h2 class="h2">Let's get a pilot on your site.</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p>Tell us about your site and the terrain that's been giving your current inspection process trouble. We'll come back with a route plan and a quote.</p>
+        <div class="contact-line"><b>Email</b>hello@talon-robotics.example</div>
+        <div class="contact-line"><b>Based at</b>Network School — Eastworld Robotics Accelerator</div>
+        <div class="contact-line"><b>Response time</b>Within 2 business days</div>
+      </div>
+      <form id="pilotForm">
+        <div class="form-grid">
+          <div class="field"><label for="fname">Name</label><input id="fname" type="text" required></div>
+          <div class="field"><label for="femail">Email</label><input id="femail" type="email" required></div>
+          <div class="field"><label for="fcompany">Company</label><input id="fcompany" type="text"></div>
+          <div class="field"><label for="fsite">Site type</label>
+            <select id="fsite">
+              <option>Factory / packaging</option>
+              <option>Tank farm / refinery</option>
+              <option>Scaffolding / construction</option>
+              <option>Warehouse / logistics</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field full"><label for="fmsg">What terrain is giving you trouble?</label><textarea id="fmsg" rows="4"></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Request a pilot</button>
+        <div class="confirm" id="formConfirm">Thanks — we'll be in touch within 2 business days.</div>
+        <p class="form-note">This form is currently visual-only and isn't wired to a backend — connect it to an email or form service (e.g. Formspree) before going live.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#home" class="logo"><span class="dot"></span>TAL<span>O</span>N</a>
+        <p>Multi-terrain inspection robotics for the industrial sites wheels can't reach.</p>
+      </div>
+      <div class="footer-col"><h5>Product</h5><a href="#product">Product</a><a href="#how-it-works">How it works</a><a href="#pricing">Pricing</a></div>
+      <div class="footer-col"><h5>Company</h5><a href="#build-log">Engineering</a><a href="#token">Token</a><a href="#contact">Contact</a></div>
+      <div class="footer-col"><h5>Legal</h5><a href="#">Privacy policy</a><a href="#">Terms of service</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TALON Robotics</span>
+      <span>Built for the Eastworld Robotics Accelerator application</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const toggle = document.getElementById('menuToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  const form = document.getElementById('pilotForm');
+  const confirm = document.getElementById('formConfirm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    confirm.classList.add('show');
+  });
+})();
+</script>
+
+</body>
+</html>
